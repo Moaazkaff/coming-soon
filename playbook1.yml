@@ -1,0 +1,99 @@
+---
+
+- name: Install minikube , kubectl and eksctl
+  hosts: server_host
+  become: yes
+  gather_facts: true
+  tasks:
+  # Install minikube
+    - name: update packages
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: install dependencies
+      ansible.builtin.apt:
+        name:
+          - gnupg
+          - gpg
+          - apt-transport-https
+          - curl
+          - ca-certificates
+        state: present
+
+    - name: Set system architecture
+      ansible.builtin.set_fact:
+        system_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_architecture] }}"
+
+    - name: Download Minikube binary
+      ansible.builtin.get_url:
+        url: "https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-{{ system_arch }}"
+        dest: /tmp/minikube-linux-amd64
+        mode: '0755'
+
+    - name: Install minikube
+      ansible.builtin.command:
+        cmd: "install /tmp/minikube-linux-{{ system_arch }} /usr/local/bin/minikube"
+        creates: /usr/local/bin/minikube
+  # Install kubectl
+    - name: Create APT keyrings directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings/
+        state: directory
+        mode: '0755'
+    
+    - name: Download the public signing key for the Kubernetes package repositories
+      ansible.builtin.get_url:
+        url: https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key
+        dest: /tmp/kubernetes-release.key
+        mode: '0644'
+
+    - name: Convert signing key to GPG format 
+      ansible.builtin.command:
+        cmd: gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg /tmp/kubernetes-release.key
+        creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+    
+    - name: allow unprivileged APT programs to read this keyring
+      ansible.builtin.file:
+        path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+        mode: '0644'
+    
+    - name: This overwrites any existing configuration in /etc/apt/sources.list.d/kubernetes.list
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/kubernetes.list
+        content: |
+          deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /
+        mode: '0644'
+
+    - name: Update apt package index, then install kubectl
+      ansible.builtin.apt:
+        update_cache: true
+        name:
+          - kubectl
+        state: present
+
+  # Install eksctl
+
+    - name: set eks arch
+      ansible.builtin.set_fact:
+        eksctl_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64', 'armv6l': 'armv6', 'armv7l': 'armv7'}[ansible_architecture] }}"
+
+    - name: Download eks binary
+      ansible.builtin.get_url:
+        url: "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_Linux_{{ eksctl_arch }}.tar.gz"
+        dest: "/tmp/eksctl_Linux_{{ eksctl_arch }}.tar.gz"
+        mode: '0644'
+
+    - name: Extract eksctl file
+      ansible.builtin.unarchive:
+        src: "/tmp/eksctl_Linux_{{ eksctl_arch }}.tar.gz"
+        dest: /tmp
+        remote_src: true
+        creates: /tmp/eksctl
+    
+    - name: Install eksctl
+      ansible.builtin.copy:
+        src: /tmp/eksctl
+        dest: /usr/local/bin/eksctl
+        remote_src: true
+        mode: '0755'
