@@ -19,6 +19,24 @@ pipeline{
             }
         } 
 
+
+        stage('Delete Cluster'){
+            steps{
+                withCredentials([
+                    aws(
+                        accessKeyVariable: 'AWS_ACCESS_KEY_ID', 
+                        credentialsId: 'aws', 
+                        secretKeyVariable: 'AWS_SECRET_ACCESS_KEY'
+                        )
+                ]) 
+                {
+                    sh '''
+                        eksctl delete cluster -n comingsoon-cluster --region us-east-1
+                    '''
+                }
+            }
+        }        
+
         stage('Create Cluster'){
             steps{
                 withCredentials([
