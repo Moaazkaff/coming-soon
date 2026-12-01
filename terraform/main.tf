@@ -103,7 +103,7 @@ resource "aws_security_group" "ec2-jenkins" {
 }
 
 resource "aws_instance" "server" {
-  ami = data.aws_ami.DAJ-image.id
+  ami = data.aws_ami.K8s-image.id
   key_name = var.key_pair
   instance_type = var.instance_type
   subnet_id = aws_subnet.Public-1A.id
