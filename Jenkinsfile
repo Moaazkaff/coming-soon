@@ -30,7 +30,7 @@ pipeline{
                 ]) 
                 {
                     sh '''
-                        eksctl create cluster -n comingsoon --region us-east-1 -m 2
+                        eksctl create cluster -n comingsoon-cluster --region us-east-1 -m 2
                         aws eks update-kubeconfig --name comingsoon-cluster
                     '''
                 }
