@@ -15,7 +15,7 @@ pipeline{
 
         stage('Build and Push Dockerfile'){
             steps{
-                sh 'ansible-paybook playbook2.yml'
+                sh 'ansible-playbook playbook2.yml'
             }
         } 
 
