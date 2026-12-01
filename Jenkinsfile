@@ -4,7 +4,6 @@ pipeline{
     environment
     {
         DOCKERHUB_CREDENTIALS=credentials('dockerhub')
-        // AWS_CREDENTIALS=credentials('aws')
     }
 
     stages{
