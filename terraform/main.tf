@@ -25,7 +25,7 @@ data "aws_ami" "K8s-image" {
 
   filter {
     name   = "image-id"
-    values = var.snapshot_id
+    values = [ var.snapshot_id ]
   }
 }
 
