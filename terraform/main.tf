@@ -1,14 +1,14 @@
 import {
   to = aws_vpc.MY-VPC
   identity = {
-    id = "vpc-09eeed92514525244"
+    id = var.vpc_id
   }
 }
 
 import {
   to = aws_subnet.Public-1A
   identity = {
-    id = "subnet-07415dd6c7fafb2c4"
+    id = var.subnet_id
   }
 }
 
@@ -16,7 +16,7 @@ import {
   to = aws_security_group.ec2-jenkins
 
   identity = {
-    id = "sg-0e08a3a57f55987aa"
+    id = var.sg_id
   }
 }
 

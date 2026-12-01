@@ -37,3 +37,15 @@ variable "volume_name" {
 variable "snapshot_id" {
   description = "Image ID"
 }
+
+variable "vpc_id" {
+  description = "MY-VPC id"
+}
+
+variable "subnet_id" {
+  description = "Public-1A id"
+}
+
+variable "sg_id" {
+  description = "ec2-jenkins id"
+}
